@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniGuard - SQL-Native Fraud Detection</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-wrapper">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="sidebar-title">OmniGuard</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-tab="dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="upload">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Upload Data</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="train">
+                <i class="fa-solid fa-brain"></i>
+                <span>Train Model</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="predict">
+                <i class="fa-solid fa-bug"></i>
+                <span>Fraud Detection</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="datasets">
+                <i class="fa-solid fa-database"></i>
+                <span>My Datasets</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Admin User</span>
+                    <span class="user-role">Data Scientist</span>
+                </div>
+            </div>
+            <button class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+        <!-- Mobile Header -->
+        <header class="mobile-header">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="mobile-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>OmniGuard</span>
+            </div>
+            <button class="notifications-toggle" id="notificationsToggle">
+                <i class="fa-solid fa-bell"></i>
+                <span class="notification-badge" id="notificationBadge">0</span>
+            </button>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section class="dashboard-section" id="dashboard">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Overview Dashboard</h1>
+                    <p class="page-subtitle">Welcome back! Your data processing and fraud detection dashboard.</p>
+                </div>
+
+                <!-- Key Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon primary">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="metricTotalDatasets">0</div>
+                            <div class="metric-label">Total Datasets</div>
+                            <div class="metric-trend" id="metricDatasetsTrend">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +12% this week
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon secondary">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="metricTrainedModels">0</div>
+                            <div class="metric-label">Trained Models</div>
+                            <div class="metric-trend">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +3 models
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card risk-card">
+                        <div class="metric-icon danger">
+                            <i class="fa-solid fa-bug"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="metricFraudDetected">0</div>
+                            <div class="metric-label">Fraud Cases Detected</div>
+                            <div class="metric-trend risk-up">
+                                <i class="fa-solid fa-arrow-trend-down"></i> Monitor closely
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon success">
+                            <i class="fa-solid fa-shield-check"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="metricAccuracy">98.5%</div>
+                            <div class="metric-label">Avg. Model Accuracy</div>
+                            <div class="metric-trend success">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +2.1% improvement
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Section -->
+                <div class="recent-activity">
+                    <h2 class="section-title">Recent Activity</h2>
+                    <div class="activity-list" id="activityList">
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fa-solid fa-check-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4 class="activity-title">Model Training Complete</h4>
+                                <p class="activity-desc">fraud_model_v2 trained successfully with 98.7% accuracy</p>
+                                <span class="activity-time">2 hours ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon primary">
+                                <i class="fa-solid fa-cloud-upload"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4 class="activity-title">New Dataset Uploaded</h4>
+                                <p class="activity-desc">credit_card_fraud.csv imported and cleaned</p>
+                                <span class="activity-time">5 hours ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon warning">
+                                <i class="fa-solid fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4 class="activity-title">Suspicious Activity Detected</h4>
+                                <p class="activity-desc">3 transactions flagged as high-risk in last scan</p>
+                                <span class="activity-time">Yesterday</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon secondary">
+                                <i class="fa-solid fa-chart-bar"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4 class="activity-title">Weekly Report Generated</h4>
+                                <p class="activity-desc">Fraud detection report for April 2026</p>
+                                <span class="activity-time">2 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="upload" style="display: none;">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Upload Data</h1>
+                    <p class="page-subtitle">Import your dataset for SQL-AI cleaning and fraud detection</p>
+                </div>
+
+                <div class="upload-container">
+                    <div class="upload-card">
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-icon-wrapper">
+                                <div class="upload-icon">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <div class="upload-text">
+                                    <h3>Drag & Drop Your File</h3>
+                                    <p class="upload-hint">or click to browse files</p>
+                                </div>
+                            </div>
+                            <p class="upload-supported">Supports CSV, Excel, JSON (max 100MB)</p>
+
+                            <input type="file" id="fileInput" hidden accept=".csv,.xlsx,.xls,.json,.jsonl">
+
+                            <div class="file-actions">
+                                <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fa-solid fa-folder-open"></i> Browse Files
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- File Info Panel -->
+                        <div class="file-info-panel" id="fileInfoPanel" style="display: none;">
+                            <div class="file-info-header">
+                                <div class="file-info-content">
+                                    <i class="fa-solid fa-file-csv file-icon"></i>
+                                    <div>
+                                        <h4 class="file-name" id="fileName">filename.csv</h4>
+                                        <p class="file-size" id="fileSize">1.2 MB</p>
+                                    </div>
+                                </div>
+                                <button class="btn-remove" id="removeFile">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+
+                            <div class="file-details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Format</span>
+                                    <span class="detail-value" id="fileFormat">CSV</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Rows</span>
+                                    <span class="detail-value" id="fileRows">Unknown</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Columns</span>
+                                    <span class="detail-value" id="fileColumns">Unknown</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tableName">
+                                    <i class="fa-solid fa-table"></i> Table Name
+                                </label>
+                                <input type="text" id="tableName" placeholder="Enter table name (optional)">
+                                <p class="field-hint">Auto-generated if empty</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="autoClean" checked>
+                                    <span>Auto-clean with SQL AI</span>
+                                </label>
+                            </div>
+
+                            <button class="btn btn-primary btn-block" id="uploadBtn">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                Upload & Process
+                            </button>
+
+                            <div class="sql-info-box">
+                                <i class="fa-solid fa-code"></i>
+                                <div class="sql-info-content">
+                                    <p class="sql-info-text">
+                                        Our SQL AI will automatically clean your data, handle missing values,
+                                        detect outliers, and prepare it for ML analysis
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Transformation Logs -->
+                        <div class="transformation-logs" id="transformationLogs" style="display: none; margin-top: 25px; padding: 20px; background: rgba(0, 0, 0, 0.3); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div class="logs-header">
+                                <h3 class="section-title" style="display: flex; align-items: center; margin-bottom: 20px;">
+                                    <i class="fa-solid fa-clipboard-list" style="margin-right: 10px; color: #3498db;"></i>
+                                    Data Transformation Log
+                                </h3>
+                            </div>
+
+                            <!-- Summary Cards -->
+                            <div class="metrics-grid" id="transformationSummary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                                <div class="metric-card" style="text-align: center;">
+                                    <div class="metric-value" id="logTotalRows">0</div>
+                                    <div class="metric-label">Total Rows</div>
+                                </div>
+                                <div class="metric-card" style="text-align: center;">
+                                    <div class="metric-value" id="logColumnsChanged">0</div>
+                                    <div class="metric-label">Columns</div>
+                                </div>
+                                <div class="metric-card" style="text-align: center;">
+                                    <div class="metric-value" id="logIssuesFound">0</div>
+                                    <div class="metric-label">Issues Found</div>
+                                </div>
+                                <div class="metric-card" style="text-align: center;">
+                                    <div class="metric-value" id="logRowsFixed">0</div>
+                                    <div class="metric-label">Values Fixed</div>
+                                </div>
+                            </div>
+
+                            <!-- Before/After Comparison -->
+                            <div class="comparison-section" style="margin-bottom: 20px; padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                                <h4 style="margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; font-size: 14px; color: #fff;">
+                                    <i class="fa-solid fa-arrows-left-right" style="margin-right: 8px; color: #3498db;"></i>
+                                    Before / After Comparison
+                                </h4>
+                                <div class="comparison-cards" style="display: flex; gap: 15px;">
+                                    <div class="comparison-card">
+                                        <h5 style="margin: 0 0 10px 0; color: #e74c3c;">Before</h5>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Rows</span>
+                                            <span class="comparison-value before" id="compareBeforeRows">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Null Values</span>
+                                            <span class="comparison-value before" id="compareBeforeNulls">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Duplicates</span>
+                                            <span class="comparison-value before" id="compareBeforeDups">-</span>
+                                        </div>
+                                    </div>
+                                    <div class="comparison-card">
+                                        <h5 style="margin: 0 0 10px 0; color: #27ae60;">After</h5>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Rows</span>
+                                            <span class="comparison-value after" id="compareAfterRows">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Null Values</span>
+                                            <span class="comparison-value after" id="compareAfterNulls">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="comparison-label">Duplicates</span>
+                                            <span class="comparison-value after" id="compareAfterDups">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="comparison-diff" id="comparisonDiff" style="text-align: center; margin-top: 10px; font-weight: bold;">
+                                </div>
+                            </div>
+
+                            <!-- Transformations List -->
+                            <div class="transformations-list" id="transformationsList" style="margin-bottom: 15px;">
+                                <!-- Transformations will be inserted here -->
+                            </div>
+
+                            <!-- SQL Queries -->
+                            <div class="sql-queries-section" style="padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                                <h4 style="margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; font-size: 14px; color: #fff;">
+                                    <i class="fa-solid fa-code" style="margin-right: 8px; color: #3498db;"></i>
+                                    SQL Queries Executed
+                                </h4>
+                                <div class="sql-list" id="sqlList" style="margin: 0;">
+                                    <!-- SQL queries will be inserted here -->
+                                </div>
+                            </div>
+
+                            <button class="btn btn-outline btn-sm" id="closeTransformations" style="margin-top: 15px;">Close Details</button>
+                        </div>
+
+                        <div class="transformation-status" id="transformationStatus" style="display: none; margin-top: 20px; padding: 15px; background: rgba(46, 204, 113, 0.1); border-radius: 8px; border: 1px solid rgba(46, 204, 113, 0.3);">
+                            <i class="fa-solid fa-check-circle" style="color: #27ae60; margin-right: 10px;"></i>
+                            <span class="status-text" id="transformationStatusText">Data processing complete!</span>
+                            <button class="btn btn-sm btn-success" id="viewTransformationLogs" style="margin-left: 10px;">View Details</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <h3 class="section-title">Quick Actions</h3>
+                        <div class="action-buttons">
+                            <button class="btn btn-outline" onclick="usePreloadedDataset()">
+                                <i class="fa-solid fa-list"></i> Select Preloaded Dataset
+                            </button>
+                            <button class="btn btn-outline" onclick="switchTab('predict')">
+                                <i class="fa-solid fa-bug"></i> Run Fraud Detection
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preloaded Dataset Selection -->
+        <section class="preloaded-dataset-section" id="preloaded-datasets" style="display: none;">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Select Dataset</h1>
+                    <p class="page-subtitle">Choose from our sample datasets for fraud detection testing</p>
+                </div>
+
+                <div class="dataset-grid">
+                    <div class="dataset-card" data-dataset="transactions">
+                        <div class="dataset-icon">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                        </div>
+                        <h3>Transactions</h3>
+                        <p class="dataset-desc">Sample transaction data with fraud labels</p>
+                        <div class="dataset-stats">
+                            <span class="stat"><i class="fa-solid fa-database"></i> 6,000 rows</span>
+                            <span class="stat"><i class="fa-solid fa-file-csv"></i> 12 columns</span>
+                        </div>
+                        <button class="btn btn-primary btn-block select-dataset-btn" data-dataset="transactions">
+                            <i class="fa-solid fa-check"></i> Use This Dataset
+                        </button>
+                    </div>
+
+                    <div class="dataset-card" data-dataset="credit_card">
+                        <div class="dataset-icon">
+                            <i class="fa-solid fa-credit-card"></i>
+                        </div>
+                        <h3>Credit Card Fraud</h3>
+                        <p class="dataset-desc">PCA-transformed credit card transactions</p>
+                        <div class="dataset-stats">
+                            <span class="stat"><i class="fa-solid fa-database"></i> 28,000 rows</span>
+                            <span class="stat"><i class="fa-solid fa-file-csv"></i> 30 columns</span>
+                        </div>
+                        <button class="btn btn-primary btn-block select-dataset-btn" data-dataset="credit_card">
+                            <i class="fa-solid fa-check"></i> Use This Dataset
+                        </button>
+                    </div>
+
+                    <div class="dataset-card" data-dataset="insurance">
+                        <div class="dataset-icon">
+                            <i class="fa-solid fa-hand-holding-medical"></i>
+                        </div>
+                        <h3>Insurance Fraud</h3>
+                        <p class="dataset-desc">Insurance claim data with fraud labels</p>
+                        <div class="dataset-stats">
+                            <span class="stat"><i class="fa-solid fa-database"></i> 10,000 rows</span>
+                            <span class="stat"><i class="fa-solid fa-file-csv"></i> 25 columns</span>
+                        </div>
+                        <button class="btn btn-primary btn-block select-dataset-btn" data-dataset="insurance">
+                            <i class="fa-solid fa-check"></i> Use This Dataset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dataset-preview" id="datasetPreview">
+                    <h3 class="section-title">Dataset Preview</h3>
+                    <div class="preview-content" id="previewContent">
+                        <p class="preview-empty-text">Select a dataset to preview its structure</p>
+                    </div>
+                    <div class="dataset-actions">
+                        <input type="email" id="preloadedEmail" placeholder="Enter your email address" class="form-control">
+                        <button class="btn btn-primary" id="preloadedDatasetBtn">
+                            <i class="fa-solid fa-rocket"></i> Run Fraud Detection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Train Section -->
+        <section class="train-section" id="train" style="display: none;">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Train Model</h1>
+                    <p class="page-subtitle">Train a fraud detection model on your cleaned data</p>
+                </div>
+
+                <div class="train-container">
+                    <div class="train-card">
+                        <h2 class="train-card-title">Model Configuration</h2>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="trainTable">
+                                    <i class="fa-solid fa-table"></i> Select Table
+                                </label>
+                                <select id="trainTable">
+                                    <option value="">Loading datasets...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="targetColumnTrain">
+                                    <i class="fa-solid fa-target"></i> Target Column
+                                </label>
+                                <select id="targetColumnTrain">
+                                    <option value="">Select target column...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="modelName">
+                                    <i class="fa-solid fa-tag"></i> Model Name
+                                </label>
+                                <input type="text" id="modelName" placeholder="fraud_model_v1">
+                            </div>
+                            <div class="form-group">
+                                <label for="testSize">
+                                    <i class="fa-solid fa-sliders"></i> Test Size
+                                </label>
+                                <input type="number" id="testSize" value="0.2" step="0.05" min="0.1" max="0.9">
+                                <div class="slider-container">
+                                    <input type="range" id="testSizeSlider" min="0.1" max="0.9" step="0.05" value="0.2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="useDefaultThreshold" checked>
+                                <span>Use default threshold (0.5)</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableCrossVal" checked>
+                                <span>Enable cross-validation</span>
+                            </label>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="trainBtn">
+                            <i class="fa-solid fa-play"></i> Start Training
+                        </button>
+
+                        <!-- Training Progress -->
+                        <div class="training-status" id="trainingStatus" style="display: none;">
+                            <div class="status-header">
+                                <h4>Training Progress</h4>
+                                <span class="status-epoch" id="statusEpoch">Epoch: 0/100</span>
+                            </div>
+
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                                <div class="progress-text" id="progressText">0%</div>
+                            </div>
+
+                            <div class="status-text" id="statusText">Initializing...</div>
+
+                            <div class="metrics-grid training-metrics-grid">
+                                <div class="metric-card training-metric">
+                                    <div class="metric-label">Training Loss</div>
+                                    <div class="metric-value" id="metricTrainLoss">0.000</div>
+                                </div>
+                                <div class="metric-card training-metric">
+                                    <div class="metric-label">Validation Loss</div>
+                                    <div class="metric-value" id="metricValLoss">0.000</div>
+                                </div>
+                                <div class="metric-card training-metric">
+                                    <div class="metric-label">Training Acc</div>
+                                    <div class="metric-value" id="metricTrainAcc">0.00%</div>
+                                </div>
+                                <div class="metric-card training-metric">
+                                    <div class="metric-label">Val Accuracy</div>
+                                    <div class="metric-value" id="metricValAcc">0.00%</div>
+                                </div>
+                            </div>
+
+                            <div class="training-complete" id="trainingComplete" style="display: none;">
+                                <div class="complete-icon">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                </div>
+                                <h4 class="complete-title">Training Completed Successfully!</h4>
+                                <p class="complete-subtitle">Model saved as: <span class="model-name" id="trainedModelName">fraud_model_v1.pkl</span></p>
+
+                                <div class="final-metrics">
+                                    <div class="final-metric">
+                                        <span class="metric-label">Accuracy</span>
+                                        <span class="metric-value" id="finalAccuracy">98.5%</span>
+                                    </div>
+                                    <div class="final-metric">
+                                        <span class="metric-label">Precision</span>
+                                        <span class="metric-value" id="finalPrecision">97.2%</span>
+                                    </div>
+                                    <div class="final-metric">
+                                        <span class="metric-label">Recall</span>
+                                        <span class="metric-value" id="finalRecall">96.8%</span>
+                                    </div>
+                                    <div class="final-metric">
+                                        <span class="metric-label">F1 Score</span>
+                                        <span class="metric-value" id="finalF1">97.0%</span>
+                                    </div>
+                                    <div class="final-metric">
+                                        <span class="metric-label">ROC-AUC</span>
+                                        <span class="metric-value" id="finalAuc">0.98</span>
+                                    </div>
+                                    <div class="final-metric">
+                                        <span class="metric-label">Training Time</span>
+                                        <span class="metric-value" id="finalTrainingTime">2m 34s</span>
+                                    </div>
+                                </div>
+
+                                <div class="complete-actions">
+                                    <button class="btn btn-primary" onclick="switchTab('predict')">
+                                        <i class="fa-solid fa-bug"></i> Go to Detection
+                                    </button>
+                                    <button class="btn btn-outline" onclick="downloadModel()">
+                                        <i class="fa-solid fa-download"></i> Download Model
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Predict Section -->
+        <section class="predict-section" id="predict" style="display: none;">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Fraud Detection</h1>
+                    <p class="page-subtitle">Analyze data for fraudulent patterns using ML models</p>
+                </div>
+
+                <div class="predict-container">
+                    <div class="predict-card">
+                        <h2 class="predict-card-title">Detection Configuration</h2>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="predictTable">
+                                    <i class="fa-solid fa-table"></i> Select Table
+                                </label>
+                                <select id="predictTable">
+                                    <option value="">Loading datasets...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="modelSelect">
+                                    <i class="fa-solid fa-brain"></i> Select Model
+                                </label>
+                                <select id="modelSelect">
+                                    <option value="">Loading models...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="thresholdSlider">
+                                <i class="fa-solid fa-sliders"></i> Fraud Threshold: <span id="thresholdValue">0.5</span>
+                            </label>
+                            <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.5">
+                            <div class="threshold-indicators">
+                                <div class="threshold-indicator low" title="Low threshold - more alerts">
+                                    <i class="fa-solid fa-fingerprint"></i>
+                                    <span>Low</span>
+                                </div>
+                                <div class="threshold-indicator medium" title="Medium threshold - balanced">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                    <span>Medium</span>
+                                </div>
+                                <div class="threshold-indicator high" title="High threshold - fewer false positives">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeShap" checked>
+                                <span><i class="fa-solid fa-lightbulb"></i> Include SHAP explanations</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeOutlierCheck">
+                                <span><i class="fa-solid fa-magnifying-glass"></i> Include outlier detection</span>
+                            </label>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="predictBtn">
+                            <i class="fa-solid fa-robot"></i> Run Fraud Detection
+                        </button>
+                    </div>
+
+                    <!-- Email Notification -->
+                    <div class="predict-container">
+                        <div class="predict-card">
+                            <div class="form-group">
+                                <label for="fraudEmail">
+                                    <i class="fa-solid fa-envelope"></i> Email Report
+                                </label>
+                                <input type="email" id="fraudEmail" placeholder="Enter your email address">
+                                <p class="field-hint">A PDF fraud report will be sent to this email</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="prediction-results" id="predictionResults" style="display: none;">
+                        <div class="results-header">
+                            <h3 class="results-title"><i class="fa-solid fa-chart-bar"></i> Detection Results</h3>
+                            <div class="results-summary">
+                                <div class="summary-card total">
+                                    <div class="summary-icon">
+                                        <i class="fa-solid fa-list-check"></i>
+                                    </div>
+                                    <div class="summary-content">
+                                        <div class="summary-value" id="totalRecords">0</div>
+                                        <div class="summary-label">Total Records</div>
+                                    </div>
+                                </div>
+                                <div class="summary-card fraud">
+                                    <div class="summary-icon">
+                                        <i class="fa-solid fa-bug"></i>
+                                    </div>
+                                    <div class="summary-content">
+                                        <div class="summary-value" id="fraudCount">0</div>
+                                        <div class="summary-label">Fraud Detected</div>
+                                    </div>
+                                </div>
+                                <div class="summary-card rate">
+                                    <div class="summary-icon">
+                                        <i class="fa-solid fa-percentage"></i>
+                                    </div>
+                                    <div class="summary-content">
+                                        <div class="summary-value" id="fraudRate">0%</div>
+                                        <div class="summary-label">Fraud Rate</div>
+                                    </div>
+                                </div>
+                                <div class="summary-card time">
+                                    <div class="summary-icon">
+                                        <i class="fa-solid fa-stopwatch"></i>
+                                    </div>
+                                    <div class="summary-content">
+                                        <div class="summary-value" id="analysisTime">0s</div>
+                                        <div class="summary-label">Analysis Time</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="risk-ranking">
+                            <h4 class="section-title">Risk Analysis</h4>
+                            <div class="risk-tabs">
+                                <button class="risk-tab active" data-risk-type="all">All Transactions</button>
+                                <button class="risk-tab" data-risk-type="high">High Risk</button>
+                                <button class="risk-tab" data-risk-type="medium">Medium Risk</button>
+                                <button class="risk-tab" data-risk-type="low">Low Risk</button>
+                            </div>
+
+                            <div class="risk-list" id="riskList">
+                                <!-- Risk items will be inserted here -->
+                            </div>
+                        </div>
+
+                        <div class="results-actions">
+                            <button class="btn btn-outline" onclick="downloadResults()">
+                                <i class="fa-solid fa-download"></i> Download Results
+                            </button>
+                            <button class="btn btn-outline" onclick="exportTopFraud()">
+                                <i class="fa-solid fa-file-csv"></i> Export Top Fraud
+                            </button>
+                            <button class="btn btn-primary" onclick="generateReport()">
+                                <i class="fa-solid fa-file-pdf"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Datasets Section -->
+        <section class="datasets-section" id="datasets" style="display: none;">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">My Datasets</h1>
+                    <p class="page-subtitle">Manage your uploaded datasets</p>
+                </div>
+
+                <div class="datasets-filter">
+                    <input type="text" id="datasetsSearch" placeholder="Search datasets..." class="form-control">
+                    <select id="datasetsFilterType">
+                        <option value="all">All Types</option>
+                        <option value="csv">CSV</option>
+                        <option value="excel">Excel</option>
+                        <option value="json">JSON</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="refreshDatasets()">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="datasets-grid" id="datasetsList">
+                    <!-- Dataset cards will be inserted here -->
+                    <div class="dataset-card-placeholder">
+                        <i class="fa-solid fa-database"></i>
+                        <p>No datasets found. Upload your first dataset!</p>
+                        <button class="btn btn-primary" onclick="switchTab('upload')">Upload Dataset</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <div class="footer-logo">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>OmniGuard</span>
+                    </div>
+                    <div class="footer-text">
+                        <p>SQL-Native Data Processing & AI-Powered Fraud Detection</p>
+                        <p class="footer-version">Version 1.0.0</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">API</a>
+                    <a href="#" class="footer-link">GitHub</a>
+                    <a href="#" class="footer-link">Support</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner-layer layer-1">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="gap-patch">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+            <div class="spinner-layer layer-2">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="gap-patch">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+            <div class="spinner-layer layer-3">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="gap-patch">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+            <div class="spinner-layer layer-4">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="gap-patch">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+        </div>
+        <div class="loading-text-container">
+            <p class="loading-text" id="loadingText">Processing...</p>
+            <p class="loading-subtext" id="loadingSubtext">Please wait</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Progress Modal -->
+    <div class="progress-modal" id="progressModal" style="display: none;">
+        <div class="progress-modal-content">
+            <div class="progress-header">
+                <h3 id="progressTitle">Processing</h3>
+                <button class="progress-close" onclick="closeProgressModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="progress-content">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressModalFill"></div>
+                </div>
+                <div class="progress-stats">
+                    <span id="progressPercent">0%</span>
+                    <span id="progressMessage">Initializing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

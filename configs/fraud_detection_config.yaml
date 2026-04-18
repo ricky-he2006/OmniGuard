@@ -1,0 +1,305 @@
+# =============================================================================
+# OmniGuard - Fraud Detection Configuration
+# Production-ready ML system for fraud detection
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# System Configuration
+# -----------------------------------------------------------------------------
+system:
+  version: "1.0.0"
+  environment: "production"  # development, staging, production
+  log_level: "INFO"
+  log_format: "json"
+
+  # Paths
+  paths:
+    data_dir: "/data"
+    models_dir: "/models"
+    training_dir: "/training"
+    evaluation_dir: "/evaluation"
+    api_dir: "/api"
+
+  # Performance
+  performance:
+    gpu_enabled: true
+    gpu_device: 0
+    num_workers: 4
+    batch_size: 1024
+    mixed_precision: true
+
+# -----------------------------------------------------------------------------
+# Data Configuration
+# -----------------------------------------------------------------------------
+data:
+  # Base datasets (auto-downloaded or pre-loaded)
+  base_datasets:
+    - name: "credit_card_fraud"
+      source: "kaggle"
+      url: "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud"
+      format: "csv"
+      target_column: "Class"
+      primary_key: "Time"
+
+    - name: "vehicle_insurance_fraud"
+      source: "kaggle"
+      url: "https://www.kaggle.com/datasets/shivamb/vehicle-claim-fraud-detection"
+      format: "csv"
+      target_column: "fraud"
+      primary_key: "policy_number"
+
+  # User data handling
+  user_data:
+    allowed_formats: ["csv", "parquet", "json", "xlsx"]
+    max_file_size_mb: 1000
+    preprocessing:
+      handle_missing: "interpolate"  # interpolate, drop, mean, median, mode
+      handle_outliers: "iqr"  # iqr, zscore, none
+      normalize: true
+      normalize_method: "standard"  # standard, minmax, robust
+
+  # Train/validation/test split
+  splits:
+    train: 0.7
+    validation: 0.15
+    test: 0.15
+    stratify: true
+    random_state: 42
+
+# -----------------------------------------------------------------------------
+# Model Configuration
+# -----------------------------------------------------------------------------
+models:
+  # Default model for new users
+  default_model: "xgboost_gpu"
+
+  # Model types
+  traditional_ml:
+    - name: "xgboost_gpu"
+      type: "gradient_boosting"
+      gpu_enabled: true
+      parameters:
+        n_estimators: 100
+        max_depth: 6
+        learning_rate: 0.1
+        subsample: 0.8
+        colsample_bytree: 0.8
+        objective: "binary:logistic"
+        eval_metric: "auc"
+
+    - name: "random_forest"
+      type: "ensemble"
+      gpu_enabled: true
+      parameters:
+        n_estimators: 100
+        max_depth: 10
+        min_samples_split: 2
+        min_samples_leaf: 1
+
+    - name: "logistic_regression"
+      type: "linear"
+      gpu_enabled: true
+      parameters:
+        penalty: "l2"
+        C: 1.0
+        max_iter: 1000
+
+    - name: "isolation_forest"
+      type: "anomaly_detection"
+      gpu_enabled: false
+      parameters:
+        n_estimators: 100
+        contamination: "auto"
+        max_samples: "auto"
+        max_features: 1.0
+
+  deep_learning:
+    - name: "lstm"
+      type: "recurrent"
+      parameters:
+        input_dim: 30
+        hidden_size: 64
+        num_layers: 2
+        dropout: 0.3
+        learning_rate: 0.001
+        epochs: 50
+        batch_size: 256
+
+    - name: "autoencoder"
+      type: "deep_learning"
+      parameters:
+        encoding_dims: [30, 15, 7]
+        hidden_activation: "relu"
+        output_activation: "sigmoid"
+        learning_rate: 0.001
+        epochs: 100
+        batch_size: 256
+
+    - name: "vae"
+      type: "deep_learning"
+      parameters:
+        encoding_dims: [30, 15, 7]
+        latent_dim: 7
+        hidden_activation: "relu"
+        output_activation: "sigmoid"
+        learning_rate: 0.001
+        epochs: 100
+        batch_size: 256
+
+  graph_learning:
+    - name: "gcn"
+      type: "graph_neural_network"
+      parameters:
+        input_dim: 30
+        hidden_dims: [64, 32]
+        num_classes: 2
+        dropout: 0.5
+        learning_rate: 0.01
+
+    - name: "gat"
+      type: "graph_neural_network"
+      parameters:
+        input_dim: 30
+        hidden_dims: [64, 32]
+        num_heads: 8
+        num_classes: 2
+        dropout: 0.5
+        learning_rate: 0.01
+
+# -----------------------------------------------------------------------------
+# Training Configuration
+# -----------------------------------------------------------------------------
+training:
+  # Optimization
+  optimizer:
+    type: "adam"
+    learning_rate: 0.001
+    weight_decay: 0.01
+
+  # Learning rate scheduler
+  scheduler:
+    type: "cosine_annealing"
+    T_max: 100
+
+  # Early stopping
+  early_stopping:
+    patience: 10
+    min_delta: 0.0001
+
+  # Monitoring
+  monitoring:
+    metrics: ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc"]
+    log_interval: 100
+    save_interval: 1000
+
+  # Class imbalance handling
+  imbalanced:
+    use_class_weighting: true
+    use_smote: true
+    smote_ratio: 0.5
+    smote_kind: "svm"
+
+  # GPU training
+  gpu:
+    use_amp: true  # Automatic Mixed Precision
+    gradient_accumulation: 1
+
+# -----------------------------------------------------------------------------
+# Evaluation Configuration
+# -----------------------------------------------------------------------------
+evaluation:
+  metrics:
+    primary: "roc_auc"
+    secondary: ["precision", "recall", "f1", "pr_auc", "accuracy"]
+
+  # Threshold tuning
+  threshold_tuning:
+    method: "youden_j"  # youden_j, max_f1, max_recall
+    target_recall: 0.95
+
+  # Validation methods
+  validation:
+    method: "stratified_kfold"  # stratified_kfold, time_series, holdout
+    n_folds: 5
+
+  # Calibration
+  calibration:
+    use_calibrated: true
+    calibration_method: " isotonic"  # isotonic, sigmoid
+
+  # Explainability
+  explainability:
+    shap_enabled: true
+    shap_samples: 100
+    feature_importance_top_k: 20
+
+# -----------------------------------------------------------------------------
+# API Configuration
+# -----------------------------------------------------------------------------
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+
+  # Endpoints
+  endpoints:
+    upload_dataset:
+      methods: ["POST"]
+      max_file_size_mb: 1000
+
+    train_model:
+      methods: ["POST"]
+      timeout: 3600  # 1 hour max
+
+    predict:
+      methods: ["POST"]
+      timeout: 60
+
+    metrics:
+      methods: ["GET"]
+
+  # Rate limiting
+  rate_limiting:
+    requests_per_minute: 60
+
+  # CORS
+  cors:
+    allowed_origins:
+      - "http://localhost:3000"
+      - "https://omniguard.ai"
+
+# -----------------------------------------------------------------------------
+# User Management
+# -----------------------------------------------------------------------------
+users:
+  # Model per user or shared
+  per_user_models: true
+  model_retention:
+    max_models_per_user: 5
+    min_training_samples: 100
+
+  # Data retention
+  data_retention:
+    user_data_days: 30
+    auto_cleanup: true
+
+# -----------------------------------------------------------------------------
+# Monitoring & Logging
+# -----------------------------------------------------------------------------
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+
+  logging:
+    level: "INFO"
+    format: "json"
+    file: "/var/log/omniguard/fraud_detection.log"
+
+  alerting:
+    enabled: true
+    webhook: null  # Slack/Teams webhook URL
+    thresholds:
+      fraud_rate: 0.1
+      model_drift: 0.05
+      latency_p99: 1.0
